@@ -35,16 +35,17 @@ def run_ate(df: pd.DataFrame, spec: SelectionSpec) -> dict:
         common_causes=common_causes if common_causes else None,
         effect_modifiers=effect_modifiers if effect_modifiers else None,
     )
-    model.identify_effect(proceed_when_unidentifiable=True)
-    estimate = model.estimate_effect(
-        method_name="backdoor.propensity_score_matching"
+    identified_estimand = model.identify_effect(proceed_when_unidentifiable=True)
+    method_name = (
+        "backdoor.propensity_score_matching"
         if common_causes
         else "backdoor.linear_regression"
     )
+    estimate = model.estimate_effect(identified_estimand, method_name=method_name)
 
     return {
         "estimate": float(estimate.value),
-        "method": str(estimate.get_parameter("method_name", "backdoor")),
+        "method": str(getattr(estimate, "method_name", method_name)),
         "interpretation": (
             f"Average treatment effect of '{treatment}' on '{outcome}' "
             f"is {estimate.value:.4f} (units of outcome)."
