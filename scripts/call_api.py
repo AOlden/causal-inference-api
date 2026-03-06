@@ -23,6 +23,8 @@ DEFAULT_BASE_URL = "http://127.0.0.1:8000"
 def main():
     parser = argparse.ArgumentParser(description="Call Causal Inference API")
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Path to CSV (or Parquet)")
+    parser.add_argument("--treatment", type=str, default="treatment", help="Treatment column name")
+    parser.add_argument("--outcome", type=str, default="outcome", help="Dependent/outcome column name")
     parser.add_argument("--base-url", type=str, default=DEFAULT_BASE_URL, help="API base URL")
     args = parser.parse_args()
 
@@ -34,20 +36,27 @@ def main():
     base = args.base_url.rstrip("/")
     path = args.csv
 
-    # 1) Upload
-    print("Uploading", path.name, "...")
+    # 1) Upload (treatment and outcome required)
+    print("Uploading", path.name, "with treatment=%r, outcome=%r ..." % (args.treatment, args.outcome))
     with open(path, "rb") as f:
-        r = requests.post(f"{base}/api/datasets", files={"file": (path.name, f)}, timeout=30)
+        r = requests.post(
+            f"{base}/api/datasets",
+            data={"treatment": args.treatment, "outcome": args.outcome},
+            files={"file": (path.name, f)},
+            timeout=30,
+        )
     r.raise_for_status()
     summary = r.json()
     dataset_id = summary["id"]
+    treatment = summary["treatment"]
+    outcome = summary["outcome"]
     print("Uploaded:", json.dumps(summary, indent=2))
 
-    # 2) Run causal inference (treatment, outcome, confounders match generate_fake_data output)
+    # 2) Run causal inference (use stored treatment/outcome; pass common_causes for this dataset)
     print("\nRunning causal inference ...")
     spec = {
-        "treatment": "treatment",
-        "outcome": "outcome",
+        "treatment": treatment,
+        "outcome": outcome,
         "common_causes": ["age", "income", "education_years"],
         "effect_modifiers": [],
     }

@@ -8,6 +8,8 @@ class DatasetSummary(BaseModel):
     filename: str
     rows: int
     columns: list[str]
+    treatment: str = Field(..., description="Column name of the treatment variable")
+    outcome: str = Field(..., description="Column name of the dependent/outcome variable")
 
 
 class SelectionSpec(BaseModel):
