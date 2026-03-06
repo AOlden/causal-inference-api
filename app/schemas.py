@@ -24,4 +24,6 @@ class CausalEstimate(BaseModel):
     """Result of a causal inference run."""
     estimate: float = Field(..., description="Estimated average treatment effect (ATE)")
     method: str = Field(..., description="Method used (e.g. backdoor.propensity_score_matching)")
+    ci_lower: float | None = Field(None, description="Lower bound of 95% confidence interval")
+    ci_upper: float | None = Field(None, description="Upper bound of 95% confidence interval")
     interpretation: str | None = None

@@ -25,7 +25,14 @@ def main():
     parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Path to CSV (or Parquet)")
     parser.add_argument("--treatment", type=str, default="treatment", help="Treatment column name")
     parser.add_argument("--outcome", type=str, default="outcome", help="Dependent/outcome column name")
-    parser.add_argument("--base-url", type=str, default=DEFAULT_BASE_URL, help="API base URL")
+    parser.add_argument(
+        "--common-causes",
+        "--common_causes",
+        type=str,
+        default="",
+        help="Comma-separated confounder column names (optional). Default: none.",
+    )
+    parser.add_argument("--base-url", "--base_url", type=str, dest="base_url", default=DEFAULT_BASE_URL, help="API base URL")
     args = parser.parse_args()
 
     if not args.csv.exists():
@@ -52,12 +59,13 @@ def main():
     outcome = summary["outcome"]
     print("Uploaded:", json.dumps(summary, indent=2))
 
-    # 2) Run causal inference (use stored treatment/outcome; pass common_causes for this dataset)
+    # 2) Run causal inference (use stored treatment/outcome; optional common_causes)
+    common_causes = [c.strip() for c in args.common_causes.split(",") if c.strip()]
     print("\nRunning causal inference ...")
     spec = {
         "treatment": treatment,
         "outcome": outcome,
-        "common_causes": ["age", "income", "education_years"],
+        "common_causes": common_causes,
         "effect_modifiers": [],
     }
     r = requests.post(

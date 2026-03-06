@@ -43,11 +43,23 @@ def run_ate(df: pd.DataFrame, spec: SelectionSpec) -> dict:
     )
     estimate = model.estimate_effect(identified_estimand, method_name=method_name)
 
+    # 95% confidence interval via DoWhy's bootstrap or asymptotic method
+    ci_interval = estimate.get_confidence_intervals(confidence_level=0.95)
+    if ci_interval is not None and ci_interval.size >= 2:
+        ci_lower = float(ci_interval.flat[0])
+        ci_upper = float(ci_interval.flat[1])
+    else:
+        ci_lower = ci_upper = None
+
     return {
         "estimate": float(estimate.value),
         "method": str(getattr(estimate, "method_name", method_name)),
+        "ci_lower": ci_lower,
+        "ci_upper": ci_upper,
         "interpretation": (
             f"Average treatment effect of '{treatment}' on '{outcome}' "
-            f"is {estimate.value:.4f} (units of outcome)."
+            f"is {estimate.value:.4f} (95% CI: [{ci_lower:.4f}, {ci_upper:.4f}]) (units of outcome)."
+            if ci_lower is not None and ci_upper is not None
+            else f"Average treatment effect of '{treatment}' on '{outcome}' is {estimate.value:.4f} (units of outcome)."
         ),
     }
