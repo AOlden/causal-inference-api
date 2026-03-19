@@ -45,11 +45,14 @@ def run_ate(df: pd.DataFrame, spec: SelectionSpec) -> dict:
 
     # 95% confidence interval via DoWhy's bootstrap or asymptotic method
     ci_interval = estimate.get_confidence_intervals(confidence_level=0.95)
-    if ci_interval is not None and ci_interval.size >= 2:
-        ci_lower = float(ci_interval.flat[0])
-        ci_upper = float(ci_interval.flat[1])
-    else:
-        ci_lower = ci_upper = None
+    ci_lower = ci_upper = None
+    if ci_interval is not None:
+        if hasattr(ci_interval, "size") and ci_interval.size >= 2:
+            ci_lower = float(ci_interval.flat[0])
+            ci_upper = float(ci_interval.flat[1])
+        elif isinstance(ci_interval, (tuple, list)) and len(ci_interval) >= 2:
+            ci_lower = float(ci_interval[0])
+            ci_upper = float(ci_interval[1])
 
     return {
         "estimate": float(estimate.value),
