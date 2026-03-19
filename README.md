@@ -1,5 +1,5 @@
 # causal-inference-ai
-Personal project exploring the use of AI tools to support causal analysis
+Personal project using an API for causal analysis
 
 ## Usage
 - **Ingest a dataset:** `POST /api/datasets` with form fields: `file` (CSV/Parquet), `treatment` (column name), `outcome` (dependent variable column name).
