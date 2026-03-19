@@ -1,4 +1,5 @@
 """Dataset ingestion and storage."""
+
 import io
 import uuid
 from pathlib import Path
@@ -26,7 +27,9 @@ def ingest_upload(
         raise ValueError(f"Unsupported format: {suffix}. Use .csv or .parquet")
     for col_name, role in [(treatment, "treatment"), (outcome, "outcome")]:
         if col_name not in df.columns:
-            raise ValueError(f"Column '{col_name}' not found in data (columns: {list(df.columns)})")
+            raise ValueError(
+                f"Column '{col_name}' not found in data (columns: {list(df.columns)})"
+            )
     _datasets[dataset_id] = (filename, df, treatment, outcome)
     return dataset_id
 

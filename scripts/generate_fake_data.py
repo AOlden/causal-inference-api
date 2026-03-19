@@ -4,6 +4,7 @@ Generate a synthetic dataset compatible with the Causal Inference API.
 Output: CSV with treatment (0/1), outcome, and confounders (age, income, education).
 Usage: python scripts/generate_fake_data.py [--rows 1000] [--out data.csv]
 """
+
 import argparse
 import sys
 from pathlib import Path
@@ -57,19 +58,23 @@ def generate_causal_dataset(n_rows: int = 1000, seed: int | None = 42) -> pd.Dat
     name = [fake.name() for _ in range(n_rows)]
     city = [fake.city() for _ in range(n_rows)]
 
-    return pd.DataFrame({
-        "name": name,
-        "city": city,
-        "treatment": treatment,
-        "outcome": outcome,
-        "age": age,
-        "income": np.round(income, 2),
-        "education_years": education_years,
-    })
+    return pd.DataFrame(
+        {
+            "name": name,
+            "city": city,
+            "treatment": treatment,
+            "outcome": outcome,
+            "age": age,
+            "income": np.round(income, 2),
+            "education_years": education_years,
+        }
+    )
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate fake dataset for causal inference API")
+    parser = argparse.ArgumentParser(
+        description="Generate fake dataset for causal inference API"
+    )
     parser.add_argument("--rows", type=int, default=1000, help="Number of rows")
     parser.add_argument("--out", type=str, default="data.csv", help="Output CSV path")
     parser.add_argument("--seed", type=int, default=42, help="Random seed")

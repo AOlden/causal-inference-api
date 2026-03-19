@@ -20,3 +20,20 @@ Skip slower DoWhy integration smoke tests:
 ```bash
 pytest -m "not slow"
 ```
+
+## Formatting & linting
+
+**Formatting — [Black](https://black.readthedocs.io/)** (canonical style; run this first or on save):
+
+```bash
+pip install -r requirements-dev.txt
+black .              # format app/, tests/, scripts/
+black --check .      # CI: fail if anything would change
+```
+
+**Linting — [Ruff](https://docs.astral.sh/ruff/)** (`ruff check` only; do not use `ruff format` if you want Black to stay the formatter):
+
+```bash
+ruff check .
+ruff check --fix .   # auto-fix what Ruff can (imports, some upgrades)
+```

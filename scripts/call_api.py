@@ -7,6 +7,7 @@ Usage:
 
   python scripts/call_api.py [--csv path/to/data.csv] [--base-url http://127.0.0.1:8000]
 """
+
 import argparse
 import json
 import sys
@@ -22,9 +23,15 @@ DEFAULT_BASE_URL = "http://127.0.0.1:8000"
 
 def main():
     parser = argparse.ArgumentParser(description="Call Causal Inference API")
-    parser.add_argument("--csv", type=Path, default=DEFAULT_CSV, help="Path to CSV (or Parquet)")
-    parser.add_argument("--treatment", type=str, default="treatment", help="Treatment column name")
-    parser.add_argument("--outcome", type=str, default="outcome", help="Dependent/outcome column name")
+    parser.add_argument(
+        "--csv", type=Path, default=DEFAULT_CSV, help="Path to CSV (or Parquet)"
+    )
+    parser.add_argument(
+        "--treatment", type=str, default="treatment", help="Treatment column name"
+    )
+    parser.add_argument(
+        "--outcome", type=str, default="outcome", help="Dependent/outcome column name"
+    )
     parser.add_argument(
         "--common-causes",
         "--common_causes",
@@ -32,19 +39,33 @@ def main():
         default="",
         help="Comma-separated confounder column names (optional). Default: none.",
     )
-    parser.add_argument("--base-url", "--base_url", type=str, dest="base_url", default=DEFAULT_BASE_URL, help="API base URL")
+    parser.add_argument(
+        "--base-url",
+        "--base_url",
+        type=str,
+        dest="base_url",
+        default=DEFAULT_BASE_URL,
+        help="API base URL",
+    )
     args = parser.parse_args()
 
     if not args.csv.exists():
         print(f"File not found: {args.csv}", file=sys.stderr)
-        print("Generate one with: python scripts/generate_fake_data.py --out causal_test_data.csv", file=sys.stderr)
+        print(
+            "Generate one with: python scripts/generate_fake_data.py --out causal_test_data.csv",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     base = args.base_url.rstrip("/")
     path = args.csv
 
     # 1) Upload (treatment and outcome required)
-    print("Uploading", path.name, "with treatment=%r, outcome=%r ..." % (args.treatment, args.outcome))
+    print(
+        "Uploading",
+        path.name,
+        "with treatment=%r, outcome=%r ..." % (args.treatment, args.outcome),
+    )
     with open(path, "rb") as f:
         r = requests.post(
             f"{base}/api/datasets",

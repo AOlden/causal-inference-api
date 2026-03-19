@@ -1,4 +1,5 @@
 """Causal inference using DoWhy (backdoor ATE)."""
+
 import pandas as pd
 
 from app.schemas import SelectionSpec
@@ -10,7 +11,6 @@ def run_ate(df: pd.DataFrame, spec: SelectionSpec) -> dict:
     Uses propensity score matching when common_causes are given.
     """
     try:
-        import dowhy
         from dowhy import CausalModel
     except ImportError:
         raise RuntimeError(

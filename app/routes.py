@@ -34,7 +34,7 @@ async def upload_dataset(
             content, file.filename or "data.csv", treatment=treatment, outcome=outcome
         )
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     return get_summary(dataset_id)
 
 
@@ -50,7 +50,7 @@ async def get_dataset(dataset_id: str):
     try:
         return get_summary(dataset_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="Dataset not found")
+        raise HTTPException(status_code=404, detail="Dataset not found") from None
 
 
 @router.post("/datasets/{dataset_id}/causal", response_model=CausalEstimate)
@@ -62,11 +62,11 @@ async def run_causal_inference(dataset_id: str, spec: SelectionSpec):
     try:
         df = get_dataframe(dataset_id)
     except KeyError:
-        raise HTTPException(status_code=404, detail="Dataset not found")
+        raise HTTPException(status_code=404, detail="Dataset not found") from None
     try:
         result = run_ate(df, spec)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+        raise HTTPException(status_code=400, detail=str(e)) from e
     except RuntimeError as e:
-        raise HTTPException(status_code=503, detail=str(e))
+        raise HTTPException(status_code=503, detail=str(e)) from e
     return CausalEstimate(**result)
