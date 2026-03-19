@@ -8,6 +8,7 @@ import pytest
 from app.services.dataset import (
     get_dataframe,
     get_summary,
+    get_treatment_outcome,
     ingest_upload,
     list_datasets,
 )
@@ -60,3 +61,13 @@ def test_get_summary_and_list_datasets() -> None:
 def test_get_dataframe_unknown_id() -> None:
     with pytest.raises(KeyError):
         get_dataframe("00000000-0000-0000-0000-000000000000")
+
+
+def test_get_treatment_outcome_matches_ingest() -> None:
+    did = ingest_upload(b"a,b\n0,1\n", "f.csv", treatment="a", outcome="b")
+    assert get_treatment_outcome(did) == ("a", "b")
+
+
+def test_get_treatment_outcome_unknown_id() -> None:
+    with pytest.raises(KeyError):
+        get_treatment_outcome("00000000-0000-0000-0000-000000000000")
