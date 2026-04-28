@@ -1,4 +1,6 @@
-# Development / tests
+# Development / test dependencies — not needed to run the application.
+# requirements.txt contains runtime dependencies (API, data, causal inference libs).
+# Install both with: pip install -r requirements-dev.txt (it includes requirements.txt via -r).
 -r requirements.txt
 pytest>=8.0.0
 httpx>=0.27.0
